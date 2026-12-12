@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030408">
+<meta name="description" content="NexusX — ИИ-лаборатория и хаб совместной разработки экосистемы Vinget / XCORTEX.">
+<title>NexusX — ИИ-лаборатория и хаб разработки</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M19 18l26 28M45 18L19 46' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Cellipse cx='32' cy='32' rx='28' ry='11' fill='none' stroke='%23999' stroke-width='2' transform='rotate(-24 32 32)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#000;--ink:#fff;--mut:#9b9ba3;--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.045);
+  --fh:'Unbounded',system-ui,sans-serif;--fb:'Onest',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace;
+  --spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,1,.36,1);
+}
+html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--fb);min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+::selection{background:#fff;color:#000}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.halo{position:fixed;z-index:-1;pointer-events:none;inset:0;
+  background:radial-gradient(60% 40% at 80% 0%,rgba(255,255,255,.09),transparent 70%),radial-gradient(50% 40% at 0% 70%,rgba(200,205,220,.07),transparent 70%)}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 20px}
+
+/* стекло */
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 45%,rgba(255,255,255,.04));
+  border:1px solid var(--line);border-radius:24px;
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.55)}
+.card{padding:24px;transition:transform .5s var(--spring),border-color .3s}
+@media(hover:hover){.card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.3)}}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:11px 22px;border-radius:999px;
+  border:1px solid #fff;background:#fff;color:#000;font-weight:600;font-size:14.5px;cursor:pointer;text-align:center;
+  transition:transform .45s var(--spring),box-shadow .3s,background .3s}
+.btn:hover{box-shadow:0 0 28px rgba(255,255,255,.35)}
+.btn:active,.chip:active,.copy:active,.x:active{transform:scale(.93);transition-duration:.08s}
+.btn.ghost{background:rgba(255,255,255,.05);color:#fff;border-color:rgba(255,255,255,.22)}
+.btn.ghost:hover{background:rgba(255,255,255,.12);box-shadow:none}
+.btn.sm{min-height:40px;padding:8px 16px;font-size:13.5px}
+
+/* шапка */
+header{position:sticky;top:0;z-index:30;padding:max(10px,env(safe-area-inset-top)) 0 10px}
+.bar{display:flex;align-items:center;gap:14px;padding:9px 10px 9px 18px;border-radius:999px}
+.logo{display:flex;align-items:center;gap:9px;font:700 17px var(--fh);letter-spacing:-.02em}
+.logo svg{width:32px;height:32px;flex:none}
+.logo b{font-size:1.22em;text-shadow:0 0 14px rgba(255,255,255,.9)}
+.sat{transform-origin:16px 16px;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav{margin-left:auto;display:flex;gap:2px}
+nav a{padding:8px 13px;border-radius:999px;font-size:14px;color:var(--mut);transition:color .3s,background .3s}
+nav a:hover,nav a.on{color:#fff;background:rgba(255,255,255,.1)}
+
+/* общее для секций */
+section{padding:72px 0}
+h1,h2,h3{font-family:var(--fh);letter-spacing:-.03em;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(32px,6.4vw,72px);font-weight:700}
+h2{font-size:clamp(24px,3.8vw,40px);font-weight:600;margin-bottom:12px}
+h3{font-size:17px;font-weight:600}
+.lead{color:var(--mut);max-width:620px;margin-bottom:28px}
+.shine{background:linear-gradient(100deg,#fff 30%,#6f6f78 45%,#fff 60%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+
+/* hero */
+.hero{min-height:calc(100vh - 80px);min-height:calc(100dvh - 80px);display:flex;align-items:center;padding:40px 0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:32px;align-items:center}
+.status{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;font:600 12px var(--fm);margin-bottom:24px}
+.dot{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff;position:relative;flex:none}
+.dot::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid #fff;animation:ping 1.8s ease-out infinite}
+@keyframes ping{to{transform:scale(3.4);opacity:0}}
+.offline .dot{background:#666;box-shadow:none}.offline .dot::after{display:none}
+.hero p{color:var(--mut);font-size:17px;margin:22px 0 30px;max-width:560px}
+.hero p strong{color:#fff;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.path{padding:26px}
+.path ol{list-style:none;margin-top:18px}
+.path li{position:relative;padding:0 0 20px 28px}
+.path li::before{content:'';position:absolute;left:4px;top:7px;width:9px;height:9px;border-radius:50%;border:1px solid #fff;background:#000}
+.path li::after{content:'';position:absolute;left:8px;top:19px;bottom:0;width:1px;background:var(--line)}
+.path li:last-child{padding-bottom:0}.path li:last-child::after{display:none}
+.path li:last-child::before{background:#fff;box-shadow:0 0 14px #fff}
+.path li b{display:block;font-weight:600}
+.path li span{color:var(--mut);font-size:14px}
+
+/* модель */
+.model{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:34px}
+.tag{display:inline-block;padding:4px 11px;border:1px solid var(--line);border-radius:999px;font:600 11px var(--fm);color:#d8d8dd}
+.model h3{font-size:clamp(23px,3.2vw,34px);margin:16px 0 12px}
+.model p{color:var(--mut);margin-bottom:22px}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.spec{border:1px solid var(--line);border-radius:18px;padding:16px;background:rgba(0,0,0,.35)}
+.spec b{display:block;font:600 clamp(17px,2.2vw,22px) var(--fh);overflow-wrap:anywhere}
+.spec span{font-size:13px;color:var(--mut)}
+.meter{margin-top:14px}
+.meter div:first-child{display:flex;justify-content:space-between;gap:10px;font:400 12px var(--fm);color:var(--mut);margin-bottom:7px}
+.track{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#777,#fff);box-shadow:0 0 14px #fff;transition:width 1.2s var(--ease)}
+
+/* проекты */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mut);font-size:13.5px;cursor:pointer;transition:transform .45s var(--spring),background .3s,color .3s}
+.chip[aria-pressed="true"]{background:#fff;border-color:#fff;color:#000;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.proj{display:flex;flex-direction:column;gap:12px;min-width:0}
+.proj>*{min-width:0;overflow-wrap:anywhere}
+.proj .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.proj p{color:var(--mut);font-size:14.5px;flex:1}
+.proj .actions{display:flex;gap:8px;flex-wrap:wrap}
+.proj.new{animation:pop .6s var(--spring) both;border-color:rgba(255,255,255,.45)}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.empty{color:var(--mut);grid-column:1/-1;padding:28px;text-align:center}
+.mine{margin-top:22px;padding:22px}
+.mine ul{list-style:none;margin-top:10px}
+.mine li{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.mine li span{min-width:0;overflow-wrap:anywhere}
+
+/* инструменты */
+.kb h3{margin:14px 0 8px}
+.kb p{color:var(--mut);font-size:14px;margin-bottom:14px}
+.kb{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+pre{width:100%;max-height:150px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 12px/1.6 var(--fm);color:#c9c9d0;background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:14px;flex:1}
+.copy{margin-top:auto}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px;margin-top:16px}
+.link{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-radius:999px}
+.link a{flex:1;min-width:0;font-weight:600;font-size:14.5px}
+.link a:hover{text-decoration:underline}
+.x{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;transition:transform .45s var(--spring)}
+
+/* комьюнити и подвал */
+.community{text-align:center;padding:48px 24px}
+.community .lead{margin:0 auto 26px}
+.community .row{justify-content:center}
+footer{padding:36px 20px calc(40px + env(safe-area-inset-bottom));text-align:center;color:var(--mut);font-size:13px}
+
+/* модальные окна */
+dialog{margin:auto;width:min(560px,calc(100% - 24px));max-height:92vh;max-height:92dvh;color:var(--ink);padding:24px;overflow-y:auto;background:rgba(10,10,12,.86)}
+dialog::backdrop{background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+dialog[open]{animation:pop .45s var(--spring) both}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.note{font-size:13px;color:var(--mut);border:1px dashed rgba(255,255,255,.25);border-radius:14px;padding:10px 13px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+input,select,textarea{width:100%;min-height:46px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:16px}
+select option{background:#111}
+textarea{resize:vertical;min-height:88px}
+.toggles{display:flex;gap:8px;flex-wrap:wrap}
+.chat{height:240px;height:min(240px,34dvh);overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:12px;margin:12px 0;border:1px solid var(--line);border-radius:18px;background:#000}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
+.msg.me{align-self:flex-end;background:#fff;color:#000}
+.msg.ai{align-self:flex-start;background:rgba(255,255,255,.09)}
+.msg.think{align-self:flex-start;font:400 12px/1.6 var(--fm);color:var(--mut);border:1px solid var(--line)}
+.send{display:flex;gap:8px}
+.send input{min-width:0}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+#toast{position:fixed;inset:auto;margin:0;border:0;overflow:visible;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,160%);visibility:hidden;width:max-content;max-width:calc(100% - 24px);z-index:60;padding:12px 20px;border-radius:999px;background:#fff;color:#000;font-weight:600;font-size:14px;text-align:center;transition:transform .5s var(--spring),visibility .5s}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+
+@media(max-width:820px){
+  .hero-grid,.model{grid-template-columns:minmax(0,1fr)}
+  .hero{min-height:0;padding:36px 0 20px}
+  .bar{flex-wrap:wrap;border-radius:24px;padding:10px 14px;gap:8px}
+  .bar>.btn{margin-left:auto}
+  nav{order:3;width:100%;margin:0;justify-content:space-between}
+  nav a{padding:6px 8px;font-size:13px}
+  html{scroll-padding-top:128px}
+  section{padding:48px 0}
+}
+@media(max-width:420px){
+  .wrap{padding:0 14px}
+  nav{flex-wrap:wrap}
+  nav a{padding:6px 4px;font-size:12.5px}
+  .model{padding:20px}
+  .card{padding:20px}
+  .hero .btn,.community .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* NexusX cinematic layer */
+:root{--bg:#030408;--line:rgba(255,255,255,.11);--glass:rgba(255,255,255,.035)}
+body{background:#030408}
+#stars{z-index:-3;opacity:.96}
+.halo{z-index:-2;background:radial-gradient(ellipse 55% 42% at 76% 18%,rgba(75,105,155,.16),transparent 72%),radial-gradient(ellipse 48% 38% at 12% 62%,rgba(135,145,175,.10),transparent 72%),radial-gradient(ellipse 70% 55% at 50% 100%,rgba(33,54,91,.12),transparent 74%)}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.24;background:radial-gradient(ellipse at 50% 42%,transparent 25%,rgba(0,0,0,.4) 100%)}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 48%,rgba(135,160,205,.035));border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(24px) saturate(1.35);backdrop-filter:blur(24px) saturate(1.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 28px 80px rgba(0,0,0,.42)}
+.card{transition:transform .65s var(--spring),border-color .4s,box-shadow .5s}
+@media(hover:hover){.card:hover{transform:translateY(-6px);border-color:rgba(190,211,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 26px 80px rgba(0,0,0,.5),0 0 38px rgba(105,145,220,.09)}}
+.model{position:relative;overflow:hidden;border-color:rgba(180,205,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 30px 100px rgba(0,0,0,.48),0 0 70px rgba(82,121,190,.07)}
+.model:before{content:"";position:absolute;inset:-1px;pointer-events:none;background:radial-gradient(ellipse at 82% 0%,rgba(133,169,231,.12),transparent 46%)}
+.model>*{position:relative}
+.shine{background-image:linear-gradient(105deg,#fff 8%,#c9d7f0 35%,#858c9d 52%,#fff 72%)}
+.hero{position:relative}.hero:after{content:"";position:absolute;right:-12%;top:6%;width:48vw;height:48vw;max-width:620px;max-height:620px;border:1px solid rgba(180,200,235,.055);border-radius:50%;box-shadow:0 0 100px rgba(90,125,190,.045),inset 0 0 90px rgba(120,150,210,.035);pointer-events:none;z-index:-1}
+.status{border-color:rgba(180,205,255,.14)}
+.btn{box-shadow:0 5px 25px rgba(255,255,255,.06)}
+.btn.ghost{border-color:rgba(190,205,235,.2)}
+.spec{background:rgba(3,5,10,.34)}
+dialog{background:rgba(7,9,15,.9);border:1px solid rgba(255,255,255,.14);border-radius:24px;box-shadow:0 30px 100px rgba(0,0,0,.65)}
+#toast{box-shadow:0 8px 36px rgba(0,0,0,.35)}
+.db-state{font:400 11px var(--fm);color:#aab8d2;margin-top:12px;opacity:.85}
+@media(max-width:420px){.hero-grid{gap:22px}.hero p{font-size:15.5px}.path{padding:21px}.status{font-size:10px}.model{gap:24px}}
+@media(prefers-reduced-motion:reduce){.hero:after{display:none}}
+
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="halo" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap">
+    <div class="bar glass">
+      <a class="logo" href="#top" aria-label="NexusX, наверх">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <ellipse cx="16" cy="16" rx="14" ry="14" fill="none" stroke="rgba(255,255,255,.25)"/>
+          <path d="M10 10l12 12M22 10L10 22" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          <g class="sat"><circle cx="30" cy="16" r="2.2" fill="#fff"/></g>
+        </svg>
+        <span>Nexus<b>X</b></span>
+      </a>
+      <nav aria-label="Разделы">
+        <a href="#model">Модель</a>
+        <a href="#codev">Co-Dev</a>
+        <a href="#tools">Инструменты</a>
+        <a href="#community">Комьюнити</a>
+      </nav>
+      <button class="btn sm" data-demo>Демо</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <div class="status glass" id="status" role="status"><span class="dot"></span><span id="statusText">Системы: Online</span></div>
+        <h1>Nexus<span>X</span>. <span class="shine">Лаборатория, где идеи становятся системами.</span></h1>
+        <p><strong>SiteTopITGG вырос в NexusX.</strong> Раньше мы делали сайты на заказ. Теперь строим свои ИИ-модели, пишем проекты вместе и собираем комьюнити вайбкодеров экосистемы Vinget / 𝕏ℂ𝕆ℝ𝕋𝔼𝕏.</p>
+        <div class="row">
+          <button class="btn" data-demo>Попробовать Spherotron</button>
+          <a class="btn ghost" href="#codev">Вступить в команду</a>
+        </div>
+      </div>
+      <aside class="path glass">
+        <h3>Манифест перехода</h3>
+        <ol>
+          <li><b>SiteTopITGG</b><span>Студия: сайты, баннеры и конструктор.</span></li>
+          <li><b>Открытая разработка</b><span>Не заказчики и исполнители, а соавторы. Идею может принести любой.</span></li>
+          <li><b>NexusX</b><span>ИИ-лаборатория, общий хаб проектов и комьюнити. Делаем, показываем, улучшаем.</span></li>
+        </ol>
+      </aside>
+    </div>
+  </div>
+
+  <section id="model">
+    <div class="wrap">
+      <h2>Флагманская нейросеть</h2>
+      <p class="lead">Закрытая модель лаборатории NexusX.</p>
+      <div class="model glass">
+        <div>
+          <span class="tag">ЗАКРЫТЫЙ ДОСТУП</span>
+          <h3>Spherotron GigaFlash 32B Universal</h3>
+          <p>Универсальная модель для кода, текста и агентных задач. Умеет переходить в режим раздумий и доводить задачу до результата по шагам.</p>
+          <div class="meter">
+            <div><span>Готовность к раннему доступу</span><span id="readyNum"></span></div>
+            <div class="track"><i id="readyBar"></i></div>
+          </div>
+          <div class="row" style="margin-top:22px">
+            <button class="btn" data-demo>Попробовать демо / Ранний доступ</button>
+          </div>
+        </div>
+        <div class="specs">
+          <div class="spec"><b>32B</b><span>параметров</span></div>
+          <div class="spec"><b>128K</b><span>токенов контекста</span></div>
+          <div class="spec"><b>DeepThink</b><span>режим раздумий</span></div>
+          <div class="spec"><b>Агент</b><span>автономное выполнение задач</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="codev">
+    <div class="wrap">
+      <h2>Хаб совместной разработки</h2>
+      <p class="lead">Выберите проект и присоединитесь или предложите свой.</p>
+      <div class="toolbar">
+        <div class="chips" id="filters" role="group" aria-label="Фильтр по ролям"></div>
+        <button class="btn sm" id="propose">+ Предложить свой проект</button>
+      </div>
+      <div class="grid" id="projects"></div>
+      <p class="db-state" id="dbState" role="status">Проверяем подключение к общей базе…</p>
+      <div class="mine glass" id="mine" hidden>
+        <h3>Мои заявки</h3>
+        <p class="lead" style="margin:6px 0 0;font-size:13.5px">Заявки на вступление хранятся локально в этом браузере.</p>
+        <ul id="mineList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="wrap">
+      <h2>База знаний вайбкодера</h2>
+      <p class="lead">Промпты, заготовки интерфейса и инструменты. Копируются в один клик.</p>
+      <div class="grid" id="snips"></div>
+      <div class="links" id="links"></div>
+    </div>
+  </section>
+
+  <section id="community">
+    <div class="wrap">
+      <div class="community glass">
+        <h2>Прямая связь</h2>
+        <p class="lead">Новости лаборатории в канале, вопросы и поиск команды в общем чате.</p>
+        <div class="row">
+          <a class="btn" data-tg="channel">Telegram-канал NexusX</a>
+          <a class="btn ghost" data-tg="chat">Чат разработчиков</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>NexusX · экосистема Vinget / 𝕏ℂ𝕆ℝ𝕋𝔼𝕏 · бывший SiteTopITGG</footer>
+
+<dialog class="glass" id="demo" aria-labelledby="demoTitle">
+  <div class="dhead">
+    <h3 id="demoTitle">Spherotron · предпросмотр</h3>
+    <button class="x" data-close aria-label="Закрыть">✕</button>
+  </div>
+  <div class="note">Это макет интерфейса. Модель к странице не подключена, ответы заготовлены заранее.</div>
+  <div class="toggles">
+    <button class="chip" id="think" aria-pressed="true">DeepThink</button>
+    <button class="chip" id="agent" aria-pressed="false">Агент</button>
+  </div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <form class="send" id="chatForm">
+    <input id="chatInput" placeholder="Напишите задачу…" maxlength="300" autocomplete="off" aria-label="Задача для модели">
+    <button class="btn sm" aria-label="Отправить">↑</button>
+  </form>
+  <hr>
+  <h3>Запись в ранний доступ</h3>
+  <form id="accessForm">
+    <label for="aName">Имя или ник</label><input id="aName" name="name" required maxlength="40">
+    <label for="aContact">Telegram или email</label><input id="aContact" name="contact" required maxlength="80">
+    <label for="aUse">Для чего нужна модель</label><textarea id="aUse" name="use_case" maxlength="400"></textarea>
+    <button class="btn" style="width:100%;margin-top:14px">Сохранить заявку</button>
+  </form>
+</dialog>
+
+<dialog class="glass" id="apply" aria-labelledby="applyTitle">
+  <div class="dhead">
+    <h3 id="applyTitle"></h3>
+    <button class="x" data-close aria-label="Закрыть">✕</button>
+  </div>
+  <form id="applyForm">
+    <div id="projectFields">
+      <label for="pTitle">Название проекта</label><input id="pTitle" name="title" required maxlength="60">
+      <label for="pRole">Направление</label><select id="pRole" name="role"></select>
+    </div>
+    <label for="pName">Ваше имя или ник</label><input id="pName" name="name" required maxlength="40">
+    <label for="pContact">Telegram или email (на странице не показывается)</label><input id="pContact" name="contact" required maxlength="80">
+    <label for="pText" id="pTextLabel"></label><textarea id="pText" name="text" required maxlength="400"></textarea>
+    <button class="btn" style="width:100%;margin-top:14px" id="applyBtn"></button>
+  </form>
+</dialog>
+
+<div id="toast" role="status" popover="manual"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+/* ============ SUPABASE: вставьте URL проекта и публичный anon key ============ */
+const SUPABASE_URL = "ВСТАВЬ_URL";
+const SUPABASE_ANON_KEY = "ВСТАВЬ_ANON_KEY";
+const supabaseConfigured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 20 && !SUPABASE_URL.includes('ВСТАВЬ_') && !SUPABASE_ANON_KEY.includes('ВСТАВЬ_');
+const supabase = supabaseConfigured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+const CONFIG = { telegramChannel:'', telegramChat:'', readiness:60 };
+const ROLES = { ai:'ИИ и ML', ui:'Frontend / UI', back:'Боты и Бэкенд' };
+const BASE_PROJECTS = [
+ {id:'spherotron',title:'Spherotron GigaFlash',role:'ai',progress:60,text:'Флагманская 32B-модель: режим раздумий и автономный агент.'},
+ {id:'botforge',title:'BotForge',role:'back',progress:70,text:'Веб-конструктор и симулятор ботов с тестовым чатом в стиле мессенджера.'},
+ {id:'xsocial',title:'Xsocial',role:'back',progress:65,text:'Веб-мессенджер на Supabase с конструктором ботов BotFather.'},
+ {id:'xmail',title:'XMail',role:'ui',progress:65,text:'Веб-почта в стиле Liquid Glass на Supabase.'},
+ {id:'eclipse',title:'ECLIPSE HORIZON',role:'ui',progress:45,text:'Экшен-игра на Three.js прямо в браузере.'},
+ {id:'fontlab',title:'XCORTEX FontLab',role:'ui',progress:80,text:'Генератор Unicode-шрифтов для постов и никнеймов.'}
+];
+const SNIPPETS = [
+ {tag:'ПРОМПТ',title:'Приложение в одном файле',text:'Один index.html без обрывов.',code:'Сделай полное рабочее приложение в одном index.html со встроенными стилями и скриптами.\nЗадача: [опиши].\nТребования: адаптация от 360px, без горизонтальной прокрутки, высота через 100dvh, пустые и ошибочные состояния.\nОтдай файл целиком, без сокращений и заглушек.'},
+ {tag:'ПРОМПТ',title:'Найти и исправить баг',text:'Сначала причина, потом правка.',code:'Вот код и симптом.\nОжидаю: [что должно быть].\nПолучаю: [что происходит].\nСначала назови причину и укажи строку. Затем предложи минимальное исправление, не переписывая остальное.'},
+ {tag:'ПРОМПТ',title:'Ревью безопасности',text:'Перед публикацией.',code:'Проверь код на XSS, утечку ключей, доверие к данным клиента и слабые правила доступа к базе (RLS). Для каждой проблемы дай пример атаки и исправление. Отсортируй по опасности.'},
+ {tag:'UI',title:'Liquid Glass карточка',text:'Стеклянная поверхность на CSS.',code:'.glass{\n background:rgba(255,255,255,.05);\n border:1px solid rgba(255,255,255,.12);\n border-radius:24px;\n backdrop-filter:blur(24px);\n}'},
+ {tag:'UI',title:'Пружинная кнопка',text:'Мягкий отклик на нажатие.',code:'.btn{transition:transform .45s cubic-bezier(.34,1.56,.64,1)}\n.btn:active{transform:scale(.93);transition-duration:.08s}'},
+ {tag:'JS',title:'Безопасный вывод текста',text:'Без innerHTML для чужих данных.',code:'const el = document.createElement("p");\nel.textContent = userInput; // HTML не выполнится\ncontainer.append(el);'}
+];
+const LINKS = [['GitHub','https://github.com'],['MDN Web Docs','https://developer.mozilla.org'],['Supabase','https://supabase.com'],['Vercel','https://vercel.com'],['Hugging Face','https://huggingface.co'],['cdnjs','https://cdnjs.com']];
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function button(cls,text,onClick){const b=el('button',cls,text);b.type='button';b.addEventListener('click',onClick);return b;}
+const KEY='nexusx_v2_fallback';
+function loadFallback(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.projects)&&Array.isArray(d.requests))return d;}catch(e){}return{projects:[],requests:[]};}
+const store=loadFallback();
+function saveFallback(){try{localStorage.setItem(KEY,JSON.stringify(store));return true;}catch(e){return false;}}
+let toastTimer;
+function toast(msg){const t=$('#toast');t.textContent=msg;if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover();}void t.offsetWidth;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),3000);}
+async function copy(text){try{await navigator.clipboard.writeText(text);}catch(e){const a=el('textarea');a.value=text;a.style.cssText='position:fixed;opacity:0';(document.querySelector('dialog[open]')||document.body).append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return toast('Не удалось скопировать — выделите текст вручную');}toast('Скопировано');}
+function meter(value,label){const m=el('div','meter'),head=el('div'),track=el('div','track'),fill=el('i');head.append(el('span','',label),el('span','',value+'%'));fill.style.width=Math.max(0,Math.min(100,Number(value)||0))+'%';track.append(fill);m.append(head,track);return m;}
+
+/* ============ ПРОЕКТЫ: Supabase → общая доска; localStorage только fallback ============ */
+let filter='all', cloudProjects=[];
+function normalizeProject(p){return{id:p.id,title:p.title,role:p.role,progress:Number(p.progress??5),text:p.text??p.description??'',author:p.author??'Сообщество NexusX',contact:'',cloud:true};}
+async function loadCloudProjects(){
+ if(!supabase){cloudProjects=store.projects.map(p=>({...p,cloud:false}));renderProjects();$('#dbState').textContent='Локальный режим: заполните настройки Supabase для общей облачной доски.';return;}
+ $('#dbState').textContent='Подключаемся к общей базе проектов…';
+ const {data,error}=await supabase.from('projects').select('id,title,role,text,author,progress,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){$('#dbState').textContent='Не удалось загрузить проекты из Supabase: '+error.message;toast('Ошибка загрузки общей доски');cloudProjects=[];renderProjects();return;}
+ cloudProjects=(data||[]).map(normalizeProject);$('#dbState').textContent='Общая облачная доска NexusX · синхронизировано';renderProjects();
+}
+function renderFilters(){const box=$('#filters');box.replaceChildren();[['all','Все'],...Object.entries(ROLES)].forEach(([id,name])=>{const b=button('chip',name,()=>{filter=id;box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));renderProjects();});b.setAttribute('aria-pressed',String(id===filter));box.append(b);});}
+function renderProjects(freshId){const list=$('#projects');const all=[...cloudProjects,...store.projects.filter(p=>!cloudProjects.some(c=>c.id===p.id))].filter(p=>filter==='all'||p.role===filter);list.replaceChildren(...all.map(p=>{const local=!p.cloud;const card=el('article','card glass proj'+(p.id===freshId?' new':''));const top=el('div','top');top.append(el('span','tag',ROLES[p.role]||'Проект'));if(local)top.append(el('span','tag','Локальный проект'));card.append(top,el('h3','',p.title),el('p','',p.text),meter(p.progress,local?'Стадия: идея':'Готовность'));const actions=el('div','actions');if(local){actions.append(button('btn ghost sm','Скопировать',()=>copy(`Проект для NexusX: ${p.title}\nНаправление: ${ROLES[p.role]}\nАвтор: ${p.author||'не указан'}\n\n${p.text}`)));}else{actions.append(button('btn ghost sm','Вступить в команду',()=>openApply(p)));}card.append(actions);return card;}));if(!all.length)list.append(el('div','empty','В этом направлении пока нет проектов. Предложите первый.'));}
+function renderMine(){$('#mine').hidden=!store.requests.length;$('#mineList').replaceChildren(...store.requests.map(r=>{const li=el('li'),acts=el('div','row');acts.append(button('btn ghost sm','Скопировать',()=>copy(`Заявка в NexusX: ${r.about}\nИмя: ${r.name}\nКонтакт: ${r.contact}\n${r.text}`)),button('btn ghost sm','Удалить',()=>{store.requests.splice(store.requests.indexOf(r),1);saveFallback();renderMine();}));li.append(el('span','',`${r.about} · ${r.name} · ${new Date(r.at).toLocaleDateString('ru-RU')}`),acts);return li;}));}
+
+/* ============ ФОРМЫ ============ */
+let joining=null;
+function openApply(project){joining=project||null;$('#applyForm').reset();$('#projectFields').hidden=!!joining;$('#pTitle').disabled=$('#pRole').disabled=!!joining;$('#applyTitle').textContent=joining?'Вступить: '+joining.title:'Предложить свой проект';$('#pTextLabel').textContent=joining?'Что умеете и чем хотите заняться':'Описание проекта (видно в карточке)';$('#applyBtn').textContent=joining?'Сохранить заявку':'Отправить проект в общую базу';$('#apply').showModal();}
+function formData(form){const d={};new FormData(form).forEach((v,k)=>d[k]=String(v).trim());return d;}
+function valid(d){if(Object.values(d).every(Boolean))return true;toast('Заполните поля — пробелы не считаются');return false;}
+const uid=()=>'local-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+$('#applyForm').addEventListener('submit',async e=>{e.preventDefault();const d=formData(e.target);if(!valid(d))return;const submit=$('#applyBtn');submit.disabled=true;submit.textContent='Отправляем…';try{
+ if(joining){store.requests.unshift({id:uid(),projectId:joining.id,about:'команда «'+joining.title+'»',name:d.name,contact:d.contact,text:d.text,at:Date.now()});saveFallback();$('#apply').close();renderMine();toast('Заявка сохранена в этом браузере');return;}
+ const payload={title:d.title,role:d.role,text:d.text,author:d.name,progress:5};
+ if(supabase){const {data,error}=await supabase.from('projects').insert(payload).select('id,title,role,text,author,progress,created_at').single();if(error)throw error;cloudProjects.unshift(normalizeProject(data));$('#dbState').textContent='Общая облачная доска NexusX · синхронизировано';}
+ else{const local={id:uid(),...payload,cloud:false};store.projects.unshift(local);saveFallback();}
+ filter='all';$('#filters').querySelectorAll('.chip').forEach((c,i)=>c.setAttribute('aria-pressed',String(i===0)));$('#apply').close();renderProjects(supabase?cloudProjects[0]?.id:store.projects[0]?.id);toast(supabase?'Проект опубликован в общей базе NexusX':'Проект сохранён локально. Подключите Supabase для публикации всем');
+ }catch(err){console.error(err);toast('Не удалось отправить проект: '+(err.message||'ошибка базы'));}finally{submit.disabled=false;submit.textContent=joining?'Сохранить заявку':'Отправить проект в общую базу';}});
+$('#accessForm').addEventListener('submit',async e=>{e.preventDefault();const d=formData(e.target);if(!d.name||!d.contact)return toast('Укажите имя и контакт');const submit=e.submitter; if(submit){submit.disabled=true;submit.textContent='Отправляем…';}try{
+ if(supabase){const {error}=await supabase.from('early_access').insert({name:d.name,contact:d.contact,use_case:d.use_case||''});if(error)throw error;}
+ else{store.requests.unshift({id:uid(),projectId:null,about:'ранний доступ к Spherotron',name:d.name,contact:d.contact,text:d.use_case||'',at:Date.now()});saveFallback();renderMine();}
+ e.target.reset();toast(supabase?'Заявка отправлена! Мы свяжемся с вами.':'Заявка сохранена локально. Подключите Supabase для облачной отправки.');
+ }catch(err){console.error(err);toast('Не удалось отправить заявку: '+(err.message||'ошибка базы'));}finally{if(submit){submit.disabled=false;submit.textContent='Сохранить заявку';}}});
+
+/* ============ ДЕМО Spherotron: демонстрационный сценарий ============ */
+let chatRun=0;function say(cls,text){const m=el('div','msg '+cls,text),c=$('#chat');c.append(m);c.scrollTop=c.scrollHeight;return m;}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function answer(q){const s=q.toLowerCase();if(/сайт|лендинг|верст|css|html/.test(s))return'Пример ответа: предложу структуру страницы, соберу index.html и проверю адаптацию под 360 px.';if(/бот|telegram|телеграм/.test(s))return'Пример ответа: опишу команды бота, схему хранения и соберу обработчики.';if(/баг|ошибк|не работает/.test(s))return'Пример ответа: найду причину по симптому и предложу минимальную правку.';return'Пример ответа: разберу задачу на шаги и выполню их по очереди. Настоящие ответы появятся в раннем доступе.';}
+$('#chatForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('#chatInput').value.trim();if(!q)return;$('#chatInput').value='';const run=++chatRun;$('#chat').querySelectorAll('.pending').forEach(n=>n.remove());say('me',q);const steps=[];if($('#think').getAttribute('aria-pressed')==='true')steps.push('DeepThink (имитация): разбираю запрос…');if($('#agent').getAttribute('aria-pressed')==='true')steps.push('Агент (имитация): план → выполнение → проверка');for(const s of steps){say('think',s);await wait(550);if(run!==chatRun)return;}const typing=say('ai pending','…');await wait(450);if(run!==chatRun)return;typing.textContent=answer(q);typing.classList.remove('pending');$('#chat').scrollTop=$('#chat').scrollHeight;});
+['#think','#agent'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));}));
+$$('[data-demo]').forEach(b=>b.addEventListener('click',()=>{if(!$('#chat').children.length)say('ai','Привет! Это предпросмотр интерфейса Spherotron. Напишите задачу.');$('#demo').showModal();}));
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+$$('dialog').forEach(d=>{let downOutside=false;const outside=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);};d.addEventListener('pointerdown',e=>downOutside=outside(e));d.addEventListener('click',e=>{if(downOutside&&outside(e))d.close();});});
+$('#propose').addEventListener('click',()=>openApply());
+Object.entries(ROLES).forEach(([id,name])=>$('#pRole').add(new Option(name,id)));
+$('#snips').append(...SNIPPETS.map(s=>{const card=el('article','card glass kb');card.append(el('span','tag',s.tag),el('h3','',s.title),el('p','',s.text),el('pre','',s.code),button('btn ghost sm copy','Копировать',()=>copy(s.code)));return card;}));
+$('#links').append(...LINKS.map(([name,url])=>{const row=el('div','link glass'),a=el('a','',name+' ↗');a.href=url;a.target='_blank';a.rel='noopener';const c=button('x','⧉',()=>copy(url));c.setAttribute('aria-label','Копировать ссылку '+name);row.append(a,c);return row;}));
+$$('[data-tg]').forEach(a=>{const url=a.dataset.tg==='channel'?CONFIG.telegramChannel:CONFIG.telegramChat;if(url){a.href=url;a.target='_blank';a.rel='noopener';}else{a.href='#community';a.addEventListener('click',e=>{e.preventDefault();toast('Ссылка скоро появится');});}});
+function status(){const on=navigator.onLine;$('#status').classList.toggle('offline',!on);$('#statusText').textContent=on?'Системы: Online':'Нет соединения';}addEventListener('online',status);addEventListener('offline',status);status();
+$('#readyNum').textContent=CONFIG.readiness+'%';
+if('IntersectionObserver'in window){new IntersectionObserver((entries,o)=>entries.forEach(en=>{if(en.isIntersecting){$('#readyBar').style.width=CONFIG.readiness+'%';o.disconnect();}})).observe($('#readyBar').parentElement);const spy=new IntersectionObserver(entries=>entries.forEach(en=>{const link=$(`nav a[href="#${en.target.id}"]`);if(link)link.classList.toggle('on',en.isIntersecting);}),{rootMargin:'-40% 0px -55% 0px'});$$('main section').forEach(s=>spy.observe(s));}else $('#readyBar').style.width=CONFIG.readiness+'%';
+
+/* ============ ЖИВОЙ КОСМОС: глубина, параллакс, туманность и орбиты ============ */
+(()=>{const c=$('#stars'),ctx=c.getContext('2d',{alpha:true});const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let w=0,h=0,dpr=1,stars=[],pointer={x:.5,y:.5};function resize(){const nw=innerWidth,nh=innerHeight;if(nw===w&&Math.abs(nh-h)<100)return;w=nw;h=nh;dpr=Math.min(devicePixelRatio||1,1.7);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.min(260,Math.round(w*h/4300))},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random(),r:.25+Math.random()*1.05,tw:Math.random()*6.28,drift:(Math.random()-.5)*.11}));draw(0);}function draw(t){ctx.clearRect(0,0,w,h);
+ const neb=ctx.createRadialGradient(w*.72,h*.24,0,w*.72,h*.24,Math.max(w,h)*.72);neb.addColorStop(0,'rgba(91,119,166,.075)');neb.addColorStop(.42,'rgba(75,91,130,.035)');neb.addColorStop(1,'rgba(3,4,8,0)');ctx.fillStyle=neb;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.translate(w*.5,h*.48);ctx.rotate(-.22);ctx.strokeStyle='rgba(170,190,225,.035)';ctx.lineWidth=1;for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(0,0,w*(.28+i*.105),h*(.12+i*.045),0,Math.PI*.08,Math.PI*1.72);ctx.stroke();}ctx.restore();
+ for(const s of stars){if(!reduced){s.y+=.018+s.z*.075;s.x+=s.drift*(.25+s.z)+((pointer.x-.5)*(.012+s.z*.045));if(s.y>h+3){s.y=-3;s.x=Math.random()*w;}if(s.x>w+3)s.x=-3;if(s.x< -3)s.x=w+3;}const alpha=(.2+s.z*.58)*(.72+.28*Math.sin(s.tw+t*.00045));ctx.globalAlpha=alpha;ctx.fillStyle=s.z>.82?'#dce8ff':'#fff';ctx.beginPath();ctx.arc(s.x+(pointer.x-.5)*s.z*9,s.y+(pointer.y-.5)*s.z*6,s.r*(.65+s.z*.7),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+ let raf=0;function loop(t){draw(t);raf=requestAnimationFrame(loop);}addEventListener('resize',resize,{passive:true});addEventListener('pointermove',e=>{pointer.x=e.clientX/w;pointer.y=e.clientY/h;},{passive:true});resize();if(!reduced)raf=requestAnimationFrame(loop);document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);}else if(!reduced)raf=requestAnimationFrame(loop);});})();
+
+renderFilters();renderProjects();renderMine();loadCloudProjects();
+</script>
+</body>
+</html>
